@@ -11,6 +11,10 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
+/**
+ * One logged-in session. expires_at is the absolute limit (TNB-6 AC3);
+ * last_activity_at drives the idle timeout (TNB-6 AC1, AC2).
+ */
 @Entity
 @Table(name = "user_sessions")
 public class UserSession {
@@ -28,6 +32,9 @@ public class UserSession {
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
+    @Column(name = "last_activity_at", nullable = false)
+    private Instant lastActivityAt;
+
     protected UserSession() {
         // for JPA
     }
@@ -37,6 +44,7 @@ public class UserSession {
         this.customer = customer;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
+        this.lastActivityAt = createdAt;
     }
 
     public String getToken() {
@@ -47,7 +55,19 @@ public class UserSession {
         return customer;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public Instant getExpiresAt() {
         return expiresAt;
+    }
+
+    public Instant getLastActivityAt() {
+        return lastActivityAt;
+    }
+
+    public void setLastActivityAt(Instant lastActivityAt) {
+        this.lastActivityAt = lastActivityAt;
     }
 }
