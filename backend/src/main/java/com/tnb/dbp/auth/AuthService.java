@@ -37,7 +37,8 @@ public class AuthService {
     private final long otpValiditySeconds;
     private final int maxFailedAttempts;
     private final int maxOtpResends;
-    private final long sessionValiditySeconds;
+    private final long sessionIdleTimeoutSeconds;
+    private final long sessionAbsoluteTimeoutSeconds;
     private final SecureRandom random = new SecureRandom();
 
     public AuthService(CustomerRepository customers,
@@ -48,7 +49,8 @@ public class AuthService {
                        @Value("${tnb.auth.otp-validity-seconds}") long otpValiditySeconds,
                        @Value("${tnb.auth.max-failed-attempts}") int maxFailedAttempts,
                        @Value("${tnb.auth.max-otp-resends}") int maxOtpResends,
-                       @Value("${tnb.auth.session-validity-seconds}") long sessionValiditySeconds) {
+                       @Value("${tnb.auth.session-idle-timeout-seconds}") long sessionIdleTimeoutSeconds,
+                       @Value("${tnb.auth.session-absolute-timeout-seconds}") long sessionAbsoluteTimeoutSeconds) {
         this.customers = customers;
         this.challenges = challenges;
         this.sms = sms;
@@ -57,7 +59,8 @@ public class AuthService {
         this.otpValiditySeconds = otpValiditySeconds;
         this.maxFailedAttempts = maxFailedAttempts;
         this.maxOtpResends = maxOtpResends;
-        this.sessionValiditySeconds = sessionValiditySeconds;
+        this.sessionIdleTimeoutSeconds = sessionIdleTimeoutSeconds;
+        this.sessionAbsoluteTimeoutSeconds = sessionAbsoluteTimeoutSeconds;
     }
 
     /** Step 1: check Customer ID and password, then send an OTP. */
@@ -110,10 +113,11 @@ public class AuthService {
         customer.setUpdatedAt(Instant.now());
 
         Instant now = Instant.now();
+        // expires_at = absolute limit (TNB-6 AC3); the idle timer starts now (TNB-6 AC1)
         UserSession session = sessions.save(new UserSession(
-                newToken(), customer, now, now.plusSeconds(sessionValiditySeconds)));
+                newToken(), customer, now, now.plusSeconds(sessionAbsoluteTimeoutSeconds)));
 
-        return new TokenResponse(session.getToken(), "Bearer", sessionValiditySeconds,
+        return new TokenResponse(session.getToken(), "Bearer", sessionIdleTimeoutSeconds,
                 customer.getCustomerId(), customer.getFullName());
     }
 

@@ -50,7 +50,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(customers, challenges, sms, sessions, encoder, 300, 3, 3, 300);
+        service = new AuthService(customers, challenges, sms, sessions, encoder, 300, 3, 3, 300, 1800);
         customer = new Customer("TNB100001", "Arun Kumar", "9000000001", "arun.kumar@example.com",
                 encoder.encode("Test@1234"));
     }

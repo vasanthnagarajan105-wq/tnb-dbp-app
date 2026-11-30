@@ -36,7 +36,8 @@ tnb:
     max-failed-attempts: 3
     max-otp-resends: 3
     max-reset-otp-attempts: 3      # wrong OTPs before a password reset request is cancelled (TNB-5)
-    session-validity-seconds: 300
+    session-idle-timeout-seconds: 300       # logged out after 5 minutes without activity (TNB-6)
+    session-absolute-timeout-seconds: 1800  # logged out 30 minutes after login, even if active (TNB-6)
 
 ---
 # Non-production profiles: load synthetic test customers and enable test-support endpoints.

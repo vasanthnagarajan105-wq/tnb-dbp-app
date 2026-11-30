@@ -12,7 +12,7 @@ Technology decisions: [ADR-001](docs/adr/ADR-001-technology-stack.md).
 | TNB-4 | Login with Customer ID + password + OTP | API ready |
 | TNB-3 | Lock login after 3 consecutive failed attempts | API ready (unlock flow in a later PR) |
 | TNB-5 | Reset forgotten password with OTP (also unlocks) | API ready |
-| TNB-6 | Automatic logout after inactivity | Not started |
+| TNB-6 | Automatic logout after inactivity + logout API | API ready |
 
 ## Run it locally
 
@@ -64,7 +64,13 @@ Password for all: `Test@1234`
    returns an `accessToken`.
 4. `GET /api/v1/customers/me` with header `Authorization: Bearer <accessToken>`.
 
-Other endpoint: `POST /api/v1/auth/resend-otp` with `{"challengeId":"..."}`.
+Other endpoints:
+- `POST /api/v1/auth/resend-otp` with `{"challengeId":"..."}`.
+- `POST /api/v1/auth/logout` with header `Authorization: Bearer <accessToken>` ends the session (TNB-6).
+
+Sessions (TNB-6): a token stops working after 5 minutes without activity (idle timeout;
+every successful request resets the timer) and 30 minutes after login in any case
+(absolute timeout). Expired tokens get `401 SESSION_EXPIRED`; logged-out tokens get `401 UNAUTHORIZED`.
 
 ## Password reset flow (TNB-5)
 
@@ -119,7 +125,8 @@ Every error returns the same shape:
 | `tnb.auth.max-failed-attempts` | 3 | Failures before lock |
 | `tnb.auth.max-otp-resends` | 3 | OTP resends allowed per login |
 | `tnb.auth.max-reset-otp-attempts` | 3 | Wrong OTPs before a password reset request is cancelled |
-| `tnb.auth.session-validity-seconds` | 300 | Access token lifetime |
+| `tnb.auth.session-idle-timeout-seconds` | 300 | Session ends after this long without activity |
+| `tnb.auth.session-absolute-timeout-seconds` | 1800 | Session ends this long after login, even if active |
 
 Database connection: `DB_URL`, `DB_USER`, `DB_PASSWORD` environment variables.
 Profile `dev` or `sit` loads synthetic test data and enables `/api/v1/test-support`.
